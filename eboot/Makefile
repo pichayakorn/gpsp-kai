@@ -11,7 +11,7 @@ PREFIX          = ${shell psp-config --psp-prefix}
 
 OBJS            = main.o cpu_common.o cpu_asm.o cpu_c.o video.o memory.o sound.o input.o gu.o
 OBJS           += gui.o zip.o mips_stub.o fbm_print.o bios.o draw.o video_setting.o
-OBJS           += pspDveManager.o homehook.o unicode.o bios_data.o
+OBJS           += pspDveManager.o homehook.o unicode.o bios_data.o shots.o
 OBJS           += ui_pool.o ui_input.o ui_draw.o ui_font.o ui_bench.o ui_comp.o ui_components.o ui_pause.o ui_settings.o ui_restart.o ui_cover.o ui_library.o ui_cheats.o ui_first.o ui_tr.o cheat_engine.o game_name.o
 
 ifeq ($(USE_ADHOC), 1)
@@ -78,6 +78,13 @@ endif
 
 ifeq ($(SIM_PSP1000), 1)
 CFLAGS          += -DSIM_PSP1000
+endif
+
+# make SHOTS=1: hold L and R and press SELECT to save the whole screen as
+# a BMP in ms0:/PICTURE/gpSP kai/, for the README (src/shots.c; test builds
+# only, never released)
+ifeq ($(SHOTS), 1)
+CFLAGS          += -DSHOTS
 endif
 
 # make PERF=1: the pause screen runs a fixed input script and writes
@@ -169,7 +176,7 @@ endif
 # Options given on the command line (make PERF=1) don't touch Makefile.set,
 # so they are written to build_options.stamp, rewritten only when they
 # change.
-BUILD_OPTIONS := $(USE_DEBUG) $(USE_ADHOC) $(USE_C_CORE) $(PSP_LARGE_MEMORY) $(SIM_PSP1000) $(PERF)
+BUILD_OPTIONS := $(USE_DEBUG) $(USE_ADHOC) $(USE_C_CORE) $(PSP_LARGE_MEMORY) $(SIM_PSP1000) $(PERF) $(SHOTS)
 $(shell [ "$$(cat build_options.stamp 2>/dev/null)" = "$(BUILD_OPTIONS)" ] || echo "$(BUILD_OPTIONS)" > build_options.stamp)
 EXTRA_CLEAN     += build_options.stamp
 $(OBJS): ../version.txt ../version.mk ../Makefile.set build_options.stamp

@@ -420,6 +420,9 @@ int main(int argc, char *argv[])
   ui_layer_init();
   ui_font_init(g_gpsp_config.language);
   ui_tr_init(g_gpsp_config.language);
+#ifdef SHOTS
+  shots_init();
+#endif
   init_gamepak_buffer();
   update_progress();
 
