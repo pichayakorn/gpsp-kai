@@ -24,8 +24,8 @@ game loading (`.gba` and `.zip`), savestates, sleep/resume, screenshots, the
 in-game menu and performance. Reports from other PSP models, firmware and
 languages are welcome: please open an issue.
 
-A new interface for 4.0 is in development. It builds with `make UI4=1` and is
-not part of the releases yet.
+From 4.0, kai has a new interface: a game library, a pause screen, Settings
+and Cheats. The menu of 3.x is gone.
 
 Custom firmware is required; the EBOOT is not signed for official firmware.
 

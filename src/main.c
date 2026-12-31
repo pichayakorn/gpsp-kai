@@ -523,20 +523,12 @@ int main(int argc, char *argv[])
           break;
       }
     }
-    // without pool memory for the library, the old file list
-    if(loaded == -1)
-    while(load_file(file_ext, load_filename, g_default_rom_dir) != -1)
-    {
-      loaded = load_gamepak(load_filename);
-      if(loaded != -1)
-        break;
-    }
-
+    // ui_library() returns 0 only without pool memory for the library
     if(loaded == -1)
     {
-      u16 *screen_copy = copy_screen();
-      menu(screen_copy);
-      free(screen_copy);
+      pspDebugScreenInit();
+      error_msg("Not enough memory for the library.");
+      quit(1);
     }
     else
     {

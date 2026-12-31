@@ -10,7 +10,7 @@ PSPSDK          = ${shell psp-config --pspsdk-path}
 PREFIX          = ${shell psp-config --psp-prefix}
 
 OBJS            = main.o cpu_common.o cpu_asm.o cpu_c.o video.o memory.o sound.o input.o gu.o
-OBJS           += gui.o zip.o cheats.o mips_stub.o fbm_print.o bios.o draw.o video_setting.o
+OBJS           += gui.o zip.o mips_stub.o fbm_print.o bios.o draw.o video_setting.o
 OBJS           += pspDveManager.o homehook.o unicode.o bios_data.o
 OBJS           += ui_pool.o ui_input.o ui_draw.o ui_font.o ui_bench.o ui_comp.o ui_components.o ui_pause.o ui_settings.o ui_restart.o ui_cover.o ui_library.o ui_cheats.o ui_first.o ui_tr.o cheat_engine.o game_name.o
 
@@ -150,7 +150,6 @@ sound.o			: ${COMMON_FILE} ${SRC_DIR}sound.c
 input.o			: ${COMMON_FILE} ${UI_COMMON_FILE} ${SRC_DIR}homehook.h ${SRC_DIR}input.c
 gui.o			: ${COMMON_FILE} ${UI_COMMON_FILE} ${SRC_DIR}homehook.h ${SRC_DIR}gui.c
 zip.o			: ${COMMON_FILE} ${SRC_DIR}zip.c
-cheats.o		: ${COMMON_FILE} ${SRC_DIR}cheats.c
 mips_stub.o		: ${SRC_DIR}mips_stub.S
 fbm_print.o		: ${COMMON_FILE} ${UI_COMMON_FILE} ${SRC_DIR}fbm_print.c
 bios.o			: ${COMMON_FILE} ${SRC_DIR}bios.c ${SRC_DIR}bios.h

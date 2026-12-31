@@ -1432,7 +1432,7 @@ static void perf_write(void)
 }
 #endif
 
-enum { LEAVE_NONE, LEAVE_RESUME, LEAVE_OLD_MENU, LEAVE_LIBRARY, LEAVE_SWITCH, LEAVE_QUIT };
+enum { LEAVE_NONE, LEAVE_RESUME, LEAVE_LIBRARY, LEAVE_SWITCH, LEAVE_QUIT };
 
 volatile int ui_power_locked;
 volatile int ui_woke;
@@ -1740,14 +1740,9 @@ u32 ui_pause(u16 *game_picture)
     pause_sound(0);
     return p.changed;
   }
-  if(leave == LEAVE_LIBRARY)
-  {
-    if(ui_library_switch())
-      return 1;
-    leave = LEAVE_OLD_MENU;
-  }
-  if(leave == LEAVE_OLD_MENU)
-    return menu(p.game) | p.changed;
+  /* without pool memory for the library, back to the game */
+  if((leave == LEAVE_LIBRARY) && ui_library_switch())
+    return 1;
 
   {
     int x, y, w, h;

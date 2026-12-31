@@ -2605,7 +2605,6 @@ s32 load_gamepak(char *name)
 {
   char *dot_position = strrchr(name, '.');
   s32 file_size;
-  char cheats_filename[MAX_FILE];
 
   if(FILE_CHECK_VALID(gamepak_file_large))
     FILE_CLOSE(gamepak_file_large);
@@ -2658,9 +2657,7 @@ s32 load_gamepak(char *name)
     load_game_config_file();
     update_progress();
 
-    change_ext(gamepak_filename, cheats_filename, ".cht");
-    add_cheats(cheats_filename);
-    cheat_engine_load(gamepak_filename);  /* the 4.0 engine runs the cheats */
+    cheat_engine_load(gamepak_filename);
     update_progress();
 
     show_progress(msg[MSG_LOAD_ROM_OK]);

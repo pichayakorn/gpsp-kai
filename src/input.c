@@ -242,15 +242,6 @@ u32 button_id_to_gba_mask[] =
   BUTTON_NONE
 };
 
-gui_action_type get_gui_input_fs_hold(u32 button_id)
-{
-  gui_action_type new_button = get_gui_input();
-  if((last_buttons & button_psp_mask_to_config[button_id]) == 0)
-    return CURSOR_BACK;
-
-  return new_button;
-}
-
 // Rapid fire: the button is down for the first half of each period and up
 // for the second half. Periods in frames for slow, medium and fast; fast
 // (2 frames) is the original every-other-frame speed.
