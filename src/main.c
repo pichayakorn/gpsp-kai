@@ -20,9 +20,7 @@
  */
 
 #include "common.h"
-#ifdef UI4
 #include "ui/ui.h"
-#endif
 #include <stdarg.h>
 
 PSP_MODULE_INFO("gpSP", PSP_MODULE_USER, VERSION_MAJOR, VERSION_MINOR);
@@ -205,16 +203,13 @@ int exit_callback(int arg1, int arg2, void *common)
   return 0;
 }
 
-#ifdef UI4
 extern u32 video_draw_frame;
-#endif
 
 SceKernelCallbackFunction power_callback(int unknown, int powerInfo, void *common)
 {
   if (powerInfo & PSP_POWER_CB_POWER_SWITCH)
   {
     power_flag = 1;
-#ifdef UI4
     // With "Save when leaving a game" on, Last is written before the PSP
     // sleeps: hold the suspend off until the pause screen
     // has written it. Only while a game runs, where the pause screen opens
@@ -225,7 +220,6 @@ SceKernelCallbackFunction power_callback(int unknown, int powerInfo, void *commo
       if(scePowerLock(0) >= 0)
         ui_power_locked = 1;
     }
-#endif
 
 #ifdef USE_EXT_MEM
     // PSP-2000+: save part of the extra memory into main memory
@@ -239,9 +233,7 @@ SceKernelCallbackFunction power_callback(int unknown, int powerInfo, void *commo
   else if (powerInfo & PSP_POWER_CB_RESUME_COMPLETE)
   {
     power_flag = 0;
-#ifdef UI4
     ui_woke = 1;  // the pause screen says why the game is paused
-#endif
 
 #ifdef USE_EXT_MEM
     // PSP-2000+: restore it from main memory into the extra memory
@@ -311,10 +303,8 @@ void quit(u32 mode)
 
   set_cpu_clock(10);
 
-#ifdef UI4
   if(mode == 3)
     ui_restart_exec();  /* returns only if the relaunch failed */
-#endif
   sceKernelExitGame();
 }
 
@@ -386,15 +376,8 @@ int main(int argc, char *argv[])
   video_resolution(FRAME_GAME);
   video_resolution(FRAME_MENU);
 
-#ifdef UI4
   // the 4.0 start-up screen instead of the old dialog (ui_library.c)
   progress_hook = ui_startup_hook;
-#else
-  clear_screen(COLOR_BG);
-  flip_screen();
-  clear_screen(COLOR_BG);
-  flip_screen();
-#endif
 
   init_progress(7, "");
 
@@ -432,13 +415,11 @@ int main(int argc, char *argv[])
   }
   update_progress();
 
-#ifdef UI4
   // Before the game buffer, which takes all the RAM left on a PSP-1000
   ui_pool_init();
   ui_layer_init();
   ui_font_init(g_gpsp_config.language);
   ui_tr_init(g_gpsp_config.language);
-#endif
   init_gamepak_buffer();
   update_progress();
 
@@ -452,13 +433,7 @@ int main(int argc, char *argv[])
     // Built-in BIOS (#73). Ported from another GPL-2.0-or-later
     // GBA emulator, which falls back the same way.
     load_builtin_bios();
-#ifdef UI4
     ui_no_bios = 1;  /* the library says so on a banner */
-#else
-    PRINT_STRING_BG(msg[MSG_BIOS_BUILTIN], 0xFFFF, 0x0000, 0, 0);
-    flip_screen();
-    sceKernelDelayThread(3000000);
-#endif
   }
   update_progress();
   if(bios_ret == -2) // MD5 mismatch
@@ -470,12 +445,9 @@ int main(int argc, char *argv[])
   update_progress();
 
   show_progress(msg[MSG_INIT_END]);
-#ifdef UI4
   progress_hook = NULL;
   ui_startup_end();
-#endif
 
-#ifdef UI4
   {
     SceCtrlData ctrl;
     sceCtrlPeekBufferPositive(&ctrl, 1);
@@ -484,9 +456,7 @@ int main(int argc, char *argv[])
     else if(ctrl.Buttons & PSP_CTRL_LTRIGGER)
       ui_components();
   }
-#endif
 
-#ifdef UI4
   // Back from "Restart kai": reopen the game the note names; the pause
   // screen then loads Last and opens Settings (ui_pause.c)
   ui_start_language = g_gpsp_config.language;
@@ -517,7 +487,6 @@ int main(int argc, char *argv[])
     reset_sound();
   }
   else
-#endif
   if(argc > 1)
   {
     if(load_gamepak((char *)argv[1]) == -1)
@@ -539,12 +508,9 @@ int main(int argc, char *argv[])
   else
   {
     s32 loaded = -1;
-#ifdef UI4
     int ui_start_slot = -1;
-#endif
 
     // On a failed load, the error has been shown; pick another file
-#ifdef UI4
     {
       char dir[MAX_PATH];
 
@@ -559,7 +525,6 @@ int main(int argc, char *argv[])
     }
     // without pool memory for the library, the old file list
     if(loaded == -1)
-#endif
     while(load_file(file_ext, load_filename, g_default_rom_dir) != -1)
     {
       loaded = load_gamepak(load_filename);
@@ -584,9 +549,7 @@ int main(int argc, char *argv[])
       init_cpu();
       init_memory();
       reset_sound();
-#ifdef UI4
       ui_library_resume(ui_start_slot);  /* Continue: Last or a savestate */
-#endif
     }
   }
 
@@ -614,11 +577,7 @@ u32 into_suspend()
 {
   FILE_CLOSE(gamepak_file_large);
   u16 *screen_copy = copy_screen();
-#ifdef UI4
   u32 ret_val = ui_pause(screen_copy);
-#else
-  u32 ret_val = menu(screen_copy);
-#endif
   free(screen_copy);
   FILE_OPEN(gamepak_file_large, gamepak_filename_full_path, READ);
   return ret_val;
@@ -741,7 +700,6 @@ u32 update_gba()
           if(g_game_config.update_backup_flag == 1)
             update_backup();
 
-#ifdef UI4
           cheat_engine_frame();
           {
             /* a runs-once cheat ran: a toast over the game says so */
@@ -754,9 +712,6 @@ u32 update_gba()
             if(n)
               ui_game_toast(text, UI_COL_LIME);
           }
-#else
-          process_cheats();
-#endif
 
           vcount = 0; // TODO: decide when vcount should reset to 0
 
@@ -1051,7 +1006,6 @@ void synchronize()
       break;
   }
 
-#ifdef UI4
   // Fast forward at 2x or 3x: draw only the last of every N frames and let
   // at most N run per vblank. Max skips the wait, as fast forward always did.
   if(!g_synchronize_flag && (g_gpsp_config.ff_speed != FF_SPEED_MAX))
@@ -1069,7 +1023,6 @@ void synchronize()
     else
       skip_next_frame_flag = 1;
   }
-#endif
 
   // No timer needed: the 1/60 s VBLANK interrupt drives this
   if(frames == 60)
@@ -1081,25 +1034,10 @@ void synchronize()
     frames_drawn_count = 0;
   }
 
-#ifdef UI4
   // The status chip in the PSP screen's corner: FPS and fast forward. The
   // count changes once a second; the chip redraws only on a change.
   ui_game_status(g_gpsp_config.show_fps ? (int)fps : -1, g_synchronize_flag ? 0 :
    ((g_gpsp_config.ff_speed == FF_SPEED_2X) ? 2 : ((g_gpsp_config.ff_speed == FF_SPEED_3X) ? 3 : 1)));
-#else
-  if(!g_synchronize_flag)
-    PRINT_STRING_BG("--FF--", 0xFFFF, 0x000, 0, 10);
-
-  // Small counter in the bottom right corner, away from most games' HUD
-  // at the top. Drawn into the game frame, so it scales with the picture.
-  if(g_gpsp_config.show_fps)
-  {
-    char fps_buffer[16];
-    sprintf(fps_buffer, "%d FPS", (int)fps);
-    PRINT_STRING_BG(fps_buffer, 0xFFFF, 0x000,
-     screen_width - fbm_getwidth(fps_buffer) - 1, screen_height - FONT_HEIGHT - 1);
-  }
-#endif
 #ifdef GAME_BENCH
   bench_frame();
 #endif

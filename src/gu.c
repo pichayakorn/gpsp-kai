@@ -261,10 +261,8 @@ static u32 __attribute__((aligned(16))) sharp_cmd[64];
 static float __attribute__((aligned(16))) sharp_vertex[32 * 5];
 static u32 *sharp_cmd_end;
 static u32 *sharp_texture_slot;  // pass 1's TBP0, TBW0 and TSIZE0
-#ifdef UI4
 #define GE_CMD_TFUNC 0xC9
 static u32 *sharp_tfunc_slot;   // pass 2's texture function (the resume fade)
-#endif
 static u32 sharp_active = 0;
 
 #define SHARP_CMD(cmd, operand)                                             \
@@ -346,9 +344,7 @@ static u32 sharp_setup(SPRITE *s)
   SHARP_CMD(SCISSOR2, (ih << 10) | iw);
   SHARP_CMD(REGION1, 0);
   SHARP_CMD(REGION2, (ih << 10) | iw);
-#ifdef UI4
   SHARP_CMD(TFUNC, (GU_TCC_RGBA << 8) | GU_TFX_REPLACE);  /* pass 1 is never faded */
-#endif
   SHARP_CMD(PRIM, (6 << 16) | (sprites * 2));
 
   // Pass 2: back to the display buffer, the target with bilinear, in
@@ -389,10 +385,8 @@ static u32 sharp_setup(SPRITE *s)
       sprites++;
     }
   }
-#ifdef UI4
   sharp_tfunc_slot = cmd_ptr;  /* replace, or modulate while the resume fade runs */
   SHARP_CMD(TFUNC, (GU_TCC_RGBA << 8) | GU_TFX_REPLACE);
-#endif
   SHARP_CMD(PRIM, (6 << 16) | (sprites * 2));
 
   SHARP_CMD(FINISH, 0);
@@ -405,7 +399,6 @@ static u32 sharp_setup(SPRITE *s)
   return GU_LINEAR;
 }
 
-#ifdef UI4
 /* In-game overlay (4.0 UI): small pictures over the running game, and the
  * fade back to the game after the pause screen.
  *
@@ -803,18 +796,12 @@ static void osd_after(void)
   sceKernelDcacheWritebackAll();
   sceGeListEnQueue(osd_end_cmd, c, gecbid, NULL);
 }
-#else
-#define osd_before()
-#define osd_after()
-#endif
 
 void flip_screen()
 {
   u32 *old_ge_cmd_ptr = ge_cmd_ptr;
 
-#ifdef UI4
   bars_sample();  /* the frame just drawn, before the flip */
-#endif
   sceKernelDcacheWritebackAll();
 
   if(sharp_active)
@@ -1012,10 +999,8 @@ static void set_resolution(u32 frame, u32 keep)
     sceGuScissor(current_parameter->view.x, current_parameter->view.y, current_parameter->view.width, current_parameter->view.height);
     sceGuEnable(GU_SCISSOR_TEST);
     sceGuTexFilter(filter, filter);
-#ifdef UI4
     if(frame == FRAME_GAME)
       game_filter = filter;
-#endif
     sceGuTexWrap(GU_CLAMP, GU_CLAMP);
     sceGuEnable(GU_TEXTURE_2D);
     sceGuFinish();
@@ -1030,10 +1015,8 @@ static void set_resolution(u32 frame, u32 keep)
       flip_screen();
     }
   }
-#ifdef UI4
   if(frame == FRAME_GAME)
     bars_dirty = 2;  /* the menus drew over the bars: paint both buffers */
-#endif
 }
 
 void clear_screen(u16 color)

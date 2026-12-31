@@ -21,9 +21,7 @@
 
 #include "common.h"
 #include <pspctrl_kernel.h>
-#ifdef UI4
 #include "ui/ui.h"
-#endif
 
 // Special thanks to psp298 for the analog->dpad code!
 
@@ -292,12 +290,10 @@ u32 update_input()
     ctrl_buttons = readHomeButton();
 
   buttons = ctrl_data.Buttons | ctrl_buttons;
-#ifdef UI4
   /* back from a restart: the pause screen opens by itself once the game
      has drawn a frame, and takes it from there */
   if(ui_restart_note.pending)
     buttons |= PSP_CTRL_HOME;
-#endif
 
   if((g_gpsp_config.enable_analog) && !(buttons & PSP_CTRL_HOLD))
   {
@@ -342,17 +338,12 @@ u32 update_input()
       case BUTTON_ID_MENU:
       {
         u16 *screen_copy = copy_screen();
-#ifdef UI4
         u32 ret_val = ui_pause(screen_copy);
-#else
-        u32 ret_val = menu(screen_copy);
-#endif
         free(screen_copy);
 
         return ret_val;
       }
 
-#ifdef UI4
       case BUTTON_ID_CHEATS:
       {
         u16 *screen_copy = copy_screen();
@@ -360,7 +351,6 @@ u32 update_input()
         free(screen_copy);
         return ret_val;
       }
-#endif
 
       case BUTTON_ID_LOADSTATE:
       {
@@ -406,12 +396,8 @@ u32 update_input()
         break;
 
       case BUTTON_ID_FPS:
-#ifdef UI4
         /* the same switch as Settings' Show FPS: the status chip */
         g_gpsp_config.show_fps = !g_gpsp_config.show_fps;
-#else
-        psp_fps_debug ^= 1;
-#endif
         break;
     }
 
