@@ -84,7 +84,6 @@ typedef enum
 void init_input();
 u32 update_input();
 gui_action_type get_gui_input();
-gui_action_type get_gui_input_fs_hold(u32 button_id);
 void input_read_mem_savestate(u32 ver);
 void input_write_mem_savestate(u32 ver);
 void input_get_size_savestate(u32 ver);

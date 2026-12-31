@@ -111,7 +111,7 @@ void ui_bench(void)
     if(ui_font_loaded())
       ui_print(UI_MARGIN, 2, "Benchmark", UI_COL_CREAM, UI_FONT_BODY, UI_TEXT_2X | UI_TEXT_BOLD);
     else
-      ui_text(UI_MARGIN, 12, "UI4 benchmark", UI_COL_CREAM);
+      ui_text(UI_MARGIN, 12, "UI benchmark", UI_COL_CREAM);
     /* the clock the PSP reports; a CFW plugin may override the request */
     sprintf(line, "%d MHz (set %d)", scePowerGetCpuClockFrequency(), (int)clocks[clock]);
     ui_text(UI_SCREEN_W - UI_MARGIN - ui_text_width(line), 12, line, UI_COL_MUTE);

@@ -10,16 +10,13 @@ PSPSDK          = ${shell psp-config --pspsdk-path}
 PREFIX          = ${shell psp-config --psp-prefix}
 
 OBJS            = main.o cpu_common.o cpu_asm.o cpu_c.o video.o memory.o sound.o input.o gu.o
-OBJS           += gui.o zip.o cheats.o mips_stub.o fbm_print.o bios.o draw.o video_setting.o
-OBJS           += pspDveManager.o homehook.o unicode.o bios_data.o
+OBJS           += gui.o zip.o mips_stub.o fbm_print.o bios.o draw.o video_setting.o
+OBJS           += pspDveManager.o homehook.o unicode.o bios_data.o shots.o
+OBJS           += ui_pool.o ui_input.o ui_draw.o ui_font.o ui_bench.o ui_comp.o ui_components.o ui_pause.o ui_settings.o ui_restart.o ui_cover.o ui_library.o ui_cheats.o ui_first.o ui_tr.o cheat_engine.o game_name.o
 
 ifeq ($(USE_ADHOC), 1)
 OBJS           += adhoc.o
 COMMON_FILE += adhoc.h
-endif
-
-ifeq ($(UI4), 1)
-OBJS           += ui_pool.o ui_input.o ui_draw.o ui_font.o ui_bench.o ui_comp.o ui_components.o ui_pause.o ui_settings.o ui_restart.o ui_cover.o ui_library.o ui_cheats.o ui_first.o ui_tr.o cheat_engine.o game_name.o
 endif
 
 TARGET          = UO_gpSP_kai
@@ -79,15 +76,18 @@ ifeq ($(USE_C_CORE), 1)
 CFLAGS          += -DUSE_C_CORE
 endif
 
-ifeq ($(UI4), 1)
-CFLAGS          += -DUI4
-endif
-
 ifeq ($(SIM_PSP1000), 1)
 CFLAGS          += -DSIM_PSP1000
 endif
 
-# make UI4=1 PERF=1: the pause screen runs a fixed input script and writes
+# make SHOTS=1: hold L and R and press SELECT to save the whole screen as
+# a BMP in ms0:/PICTURE/gpSP kai/, for the README (src/shots.c; test builds
+# only, never released)
+ifeq ($(SHOTS), 1)
+CFLAGS          += -DSHOTS
+endif
+
+# make PERF=1: the pause screen runs a fixed input script and writes
 # its frame times to perf_pause.csv; PERF=settings does the same for the
 # Settings screen, into perf_settings.csv (measuring builds, never released)
 ifeq ($(PERF), 1)
@@ -157,7 +157,6 @@ sound.o			: ${COMMON_FILE} ${SRC_DIR}sound.c
 input.o			: ${COMMON_FILE} ${UI_COMMON_FILE} ${SRC_DIR}homehook.h ${SRC_DIR}input.c
 gui.o			: ${COMMON_FILE} ${UI_COMMON_FILE} ${SRC_DIR}homehook.h ${SRC_DIR}gui.c
 zip.o			: ${COMMON_FILE} ${SRC_DIR}zip.c
-cheats.o		: ${COMMON_FILE} ${SRC_DIR}cheats.c
 mips_stub.o		: ${SRC_DIR}mips_stub.S
 fbm_print.o		: ${COMMON_FILE} ${UI_COMMON_FILE} ${SRC_DIR}fbm_print.c
 bios.o			: ${COMMON_FILE} ${SRC_DIR}bios.c ${SRC_DIR}bios.h
@@ -174,10 +173,10 @@ endif
 
 # version.txt and Makefile.set set compiler flags for every object (version
 # numbers, USE_* options), so a change to either must recompile everything.
-# Options given on the command line (make UI4=1) don't touch Makefile.set,
+# Options given on the command line (make PERF=1) don't touch Makefile.set,
 # so they are written to build_options.stamp, rewritten only when they
 # change.
-BUILD_OPTIONS := $(USE_DEBUG) $(USE_ADHOC) $(USE_C_CORE) $(PSP_LARGE_MEMORY) $(UI4) $(SIM_PSP1000) $(PERF)
+BUILD_OPTIONS := $(USE_DEBUG) $(USE_ADHOC) $(USE_C_CORE) $(PSP_LARGE_MEMORY) $(SIM_PSP1000) $(PERF) $(SHOTS)
 $(shell [ "$$(cat build_options.stamp 2>/dev/null)" = "$(BUILD_OPTIONS)" ] || echo "$(BUILD_OPTIONS)" > build_options.stamp)
 EXTRA_CLEAN     += build_options.stamp
 $(OBJS): ../version.txt ../version.mk ../Makefile.set build_options.stamp

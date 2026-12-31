@@ -6,7 +6,7 @@
 Pixel, Cubic 11 and Galmuri; their licences are in `licenses/`.
 
 Converted to kai's `.fbm` format with `tools/fonts/make_ui_fonts.sh` (the
-BDF release, subset per language). Only used by `UI4=1` builds for now.
+BDF release, subset per language), for the interface.
 
 | File | Characters |
 |---|---|

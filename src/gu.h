@@ -41,7 +41,6 @@ void blit_to_screen(u16 *src, u32 w, u32 h, u32 x, u32 y);
 u16 *copy_screen();
 void get_game_rect(int *x, int *y, int *w, int *h);
 
-#ifdef UI4
 /* In-game overlay; see gu.c. Row pitch OSD_W. */
 #define OSD_W 512
 #define OSD_H 32
@@ -56,7 +55,6 @@ extern int osd_chip_rect[4];  /* x, y, w, h; w 0: hidden */
 extern u16 osd_fps_pixels[OSD_FPS_W * OSD_FPS_H];
 extern int osd_fps_rect[4];   /* x, y, w, h; w 0: hidden */
 void osd_fade_start(void);
-#endif
 void flip_screen();
 void video_read_mem_savestate(u32 ver);
 void video_write_mem_savestate(u32 ver);

@@ -21,6 +21,9 @@
 #ifndef CHEATS_H
 #define CHEATS_H
 
+/* The 3.x cheat list, kept only because game_config_t (a game's .cfg file)
+   still holds it: the 4.0 engine is cheat_engine.c. */
+
 #define CHEAT_NAME_LENGTH (40*4)
 #define MAX_CHEATS_PAGE 3
 #define MAX_CHEATS (MAX_CHEATS_PAGE * 10)
@@ -42,10 +45,5 @@ typedef struct
   u32 num_cheat_lines;
   cheat_variant_t cheat_variant;
 } cheat_t;
-
-extern u32 g_cheats_num;
-
-void process_cheats();
-void add_cheats(char *cheats_filename);
 
 #endif

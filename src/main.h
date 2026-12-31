@@ -162,6 +162,7 @@ void synchronize();
 void game_bench_arm(void);
 extern u32 game_bench_lookups;
 #endif
+void shots_init(void);
 void quit(u32 mode);
 void game_name_ext(u8 *src, u8 *buffer, u8 *extension);
 void main_read_mem_savestate(u32 ver);
