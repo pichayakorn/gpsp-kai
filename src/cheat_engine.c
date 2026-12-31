@@ -73,7 +73,7 @@
 extern u32 gamepak_size;
 
 #define CE_RECORDS      12288
-#define CE_PATCHES      4096
+#define CE_PATCHES      8192
 #define CE_FRAME_MAX    8192
 #define CE_SLIDE_MAX    4096u
 #define CE_CODE_TEXT    32768
@@ -86,11 +86,12 @@ typedef struct
   u32 value;
 } cheat_rec;
 
+/* 8 bytes: a ROM offset is under 32 MB. */
 typedef struct
 {
-  u32 offset;
+  u32 offset : 31;
+  u32 has_old : 1;
   u16 value, old;
-  u8 has_old;
 } rom_patch;
 
 enum { FAM_CB, FAM_GS, FAM_KAI1, FAM_KAI3 };
@@ -102,6 +103,7 @@ typedef struct
   u32 first, count;
   u32 first_patch, patches;
   u32 work;
+  u32 same[2];  /* the code's two hashes: same code, same compiled records */
   u16 group;
   u8 family, status, on, locked;
   u8 detail;
@@ -990,11 +992,27 @@ static rom_patch *patch_over(const rom_patch *p)
   return NULL;
 }
 
+/* A cheat that is in several files is compiled once: the later copies use
+   the first copy's records and ROM patches. A shared patch is put back only
+   when no copy is still on. */
+static int patches_shared_on(const cheat_entry *c, u32 below)
+{
+  u32 i;
+
+  for(i = 0; i < below; i++)
+    if((&ce[i] != c) && ce[i].on && (ce[i].status == CE_OK) && ce[i].patches &&
+     (ce[i].first_patch == c->first_patch))
+      return 1;
+  return 0;
+}
+
 static void apply_patches(cheat_entry *c, int on)
 {
   u32 k;
   int changed = 0;
 
+  if(!on && patches_shared_on(c, ce_count))
+    return;
   for(k = 0; k < c->patches; k++)
   {
     rom_patch *p = &ce_patch[c->first_patch + k];
@@ -1044,7 +1062,7 @@ void cheat_engine_page_loaded(u32 physical_index, u8 *page)
 
   for(i = 0; i < ce_count; i++)
   {
-    if(!ce[i].on || (ce[i].status != CE_OK))
+    if(!ce[i].on || (ce[i].status != CE_OK) || patches_shared_on(&ce[i], i))
       continue;
     for(k = 0; k < ce[i].patches; k++)
     {
@@ -1073,6 +1091,33 @@ static u32 hash_text(u32 h, const char *s, int code)
   return h;
 }
 
+/* Two different hashes of the code as written (case aside), and of how it
+   is read: together they tell copies of one cheat apart from other code. */
+static void same_code(u32 *same, const char *s, u32 kind)
+{
+  u32 a = 2166136261u ^ (kind * 0x9E3779B1u) ^ ce_answer;
+  u32 b = 5381u + kind + (ce_answer << 3);
+
+  for(; *s; s++)
+  {
+    u32 ch = (u8)toupper((unsigned char)*s);
+    a = (a ^ ch) * 16777619u;
+    b = (b << 5) + b + ch;
+  }
+  same[0] = a;
+  same[1] = b;
+}
+
+static const cheat_entry *compiled_before(const u32 *same)
+{
+  u32 i;
+
+  for(i = 0; i < ce_count; i++)
+    if((ce[i].status == CE_OK) && (ce[i].same[0] == same[0]) && (ce[i].same[1] == same[1]))
+      return &ce[i];
+  return NULL;
+}
+
 static char code_text[CE_CODE_TEXT];
 static u32 code_len;
 static u32 code_cut;
@@ -1097,6 +1142,7 @@ enum { K_NONE, K_NEW, K_KAI1, K_KAI1_ENC, K_KAI3, K_KAI3_ENC };
 static void finish_cheat(const char *name, int kind)
 {
   cheat_entry *c;
+  const cheat_entry *o;
   ce_error err;
   u32 save_rec = ce_rec_used, save_patch = ce_patch_used;
 
@@ -1126,27 +1172,50 @@ static void finish_cheat(const char *name, int kind)
   snprintf(c->name, sizeof(c->name), "%s", name[0] ? name : "Unnamed cheat");
   c->first = ce_rec_used;
   ce_bad_region = 0;
-  if(code_cut)
-    err = CE_E_TOOBIG;
-  else if(kind == K_NEW)
-    err = compile_new(c, code_text);
-  else
-    err = compile_kai(c, code_text, (kind == K_KAI3) || (kind == K_KAI3_ENC),
-     (kind == K_KAI1_ENC) || (kind == K_KAI3_ENC));
-  if(err == CE_E_NONE)
+  o = NULL;
+  if(!code_cut)
   {
+    same_code(c->same, code_text, kind);
+    o = compiled_before(c->same);
+    if(o && (o->work > CE_FRAME_MAX - ce_work_used))
+      o = NULL;
+  }
+  if(o)
+  {
+    c->family = o->family;
+    c->first = o->first;
+    c->count = o->count;
+    c->first_patch = o->first_patch;
+    c->patches = o->patches;
+    c->work = o->work;
     c->status = CE_OK;
-    ce_rec_used += c->count;
     ce_work_used += c->work;
+    err = CE_E_NONE;
   }
   else
   {
-    c->status = (err == CE_E_GAMESHARK) ? CE_ASK :
-     ((err == CE_E_REGION) && ((ce_bad_region == 0xD) || (ce_bad_region == 0xE))) ?
-     CE_CANT_SAVE : CE_CANT_KIND;
-    c->count = c->patches = c->work = 0;
-    ce_rec_used = save_rec;
-    ce_patch_used = save_patch;
+    if(code_cut)
+      err = CE_E_TOOBIG;
+    else if(kind == K_NEW)
+      err = compile_new(c, code_text);
+    else
+      err = compile_kai(c, code_text, (kind == K_KAI3) || (kind == K_KAI3_ENC),
+       (kind == K_KAI1_ENC) || (kind == K_KAI3_ENC));
+    if(err == CE_E_NONE)
+    {
+      c->status = CE_OK;
+      ce_rec_used += c->count;
+      ce_work_used += c->work;
+    }
+    else
+    {
+      c->status = (err == CE_E_GAMESHARK) ? CE_ASK :
+       ((err == CE_E_REGION) && ((ce_bad_region == 0xD) || (ce_bad_region == 0xE))) ?
+       CE_CANT_SAVE : CE_CANT_KIND;
+      c->count = c->patches = c->work = 0;
+      ce_rec_used = save_rec;
+      ce_patch_used = save_patch;
+    }
   }
   c->detail = err;
   code_text[code_len] = 0;

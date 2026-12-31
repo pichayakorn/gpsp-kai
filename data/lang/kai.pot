@@ -1262,26 +1262,26 @@ msgstr ""
 msgid "Every setting reset"
 msgstr ""
 
-#: src/cheat_engine.c:1792
+#: src/cheat_engine.c:1861
 msgid "This code would write to the game's save."
 msgstr ""
 
-#: src/cheat_engine.c:1795
+#: src/cheat_engine.c:1864
 msgid "This code is cut short or too long for kai."
 msgstr ""
 
-#: src/cheat_engine.c:1796
+#: src/cheat_engine.c:1865
 msgid "This code writes to an odd address."
 msgstr ""
 
-#: src/cheat_engine.c:1797
+#: src/cheat_engine.c:1866
 msgid "This code does too much each frame."
 msgstr ""
 
-#: src/cheat_engine.c:1799
+#: src/cheat_engine.c:1868
 msgid "kai can't read this code."
 msgstr ""
 
-#: src/cheat_engine.c:1801
+#: src/cheat_engine.c:1870
 msgid "This kind of code isn't supported."
 msgstr ""
